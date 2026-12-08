@@ -1,0 +1,6 @@
+# Kaggle data: not redistributable (competition rules) - download it yourself
+data/*.csv
+data/processed/
+models/
+__pycache__/
+.ipynb_checkpoints/
