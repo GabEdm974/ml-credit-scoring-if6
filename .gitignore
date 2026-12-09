@@ -1,6 +1,4 @@
-# Kaggle data: not redistributable (competition rules) - download it yourself
-data/*.csv
-data/processed/
-models/
+# raw Kaggle files (246 MB zip) - download them, see README
+data/raw/
 __pycache__/
 .ipynb_checkpoints/

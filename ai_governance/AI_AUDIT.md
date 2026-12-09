@@ -1,35 +1,38 @@
-# AI_AUDIT - "Catch & Correct" report (at least 4 real flaws, at least 1 per student)
+# AI_AUDIT – "Catch & Correct" report (at least 4 real flaws, at least 1 per student)
 
-Only document flaws you actually found and fixed. "The AI made zero errors" scores 0/5.
+Only flaws we actually found and fixed. Owners to confirm / complete the "found by" field.
 
-## Flaw 1 - Nested pipeline rejected by imbalanced-learn (found while running notebook 03)
+## Flaw 1 – Tree models systematically under-priced the newest season
 - **Found by:** _name_
-- **AI output:** the first draft put the whole preprocessing `Pipeline` as one step inside an `imblearn` `Pipeline` together with `SMOTE`.
-- **Problem:** all 5 CV fits failed (`TypeError: All intermediate steps of the chain should not be Pipelines`).
-  A careless "fix" would have been to apply SMOTE to the whole training set *before* cross-validation, which leaks
-  synthetic copies of validation-fold defaults into the training folds and inflates the scores.
-- **Fix:** preprocessing exposed as a flat list of steps (`prep_steps()`), so SMOTE stays inside the CV loop and runs on training folds only.
-- **Version update:** v0.1 -> v0.2
+- **AI output:** the first XGBoost / gradient-boosting models used `season` as a plain feature with log10(value) as target.
+- **Problem (root cause):** market values inflate over time (median ×2.3 since 2012). Trees cannot extrapolate beyond
+  the training seasons, so every prediction for the test season was too low: mean bias −0.047 log10 (≈ −10 %).
+- **Fix:** `Detrended` wrapper (`src/features.py`) – a linear trend of log-value on season is learned on the training
+  seasons only, the model is fit on the detrended target, and the trend is added back at prediction time.
+  Same XGBoost settings on the test season: bias −0.047 → −0.008, RMSE 0.237 → 0.233
+  (0.219 after tuning, notebook 03).
+- **Version update:** v0.1 → v0.2 (notebook 03, sections 1–2)
 
-## Flaw 2 - `DebtRatio` treated as a ratio when it is a debt amount (found during EDA, week 2)
+## Flaw 2 – Back-test conclusion confounded by age
 - **Found by:** _name_
-- **AI output:** the first `CreditCleaner` only capped `debt_ratio` at the train 99th percentile, assuming the column is always a ratio.
-- **Problem (root cause):** when `MonthlyIncome` is missing, the median `debt_ratio` is 1,159 (vs 0.30 when income is present);
-  rows with income 0 or 1 show the same pattern (2,239 rows, median 780). The column then holds a monthly debt amount,
-  so the cap learned on train was 682 - a meaningless value for a ratio.
-- **Fix:** `debt_ratio` set to missing when income is missing or ≤ 1; the amount kept in a new log-scaled feature
-  `debt_amount_no_income`. The train cap drops from 682 to 2.0.
-- **Impact:** CV ROC-AUC 0.8536 -> 0.8541 (less than one standard deviation): a correctness fix, not a performance gain.
-- **Version update:** v0.2 (`notebooks/02_baseline.ipynb`, section 5)
+- **AI output:** a quintile chart of next-year value change by undervaluation ratio, read as a test of the model.
+- **Problem (root cause):** the "undervalued" players are on average older, and older players lose value every year
+  regardless of performance (age alone: correlation −0.49 with next-year change). The chart mixed the two effects.
+- **Fix:** OLS regression of the 1-year log change on the log ratio, controlling for age, age², current value and
+  league. Result: coefficient 0.007, p = 0.69 → no evidence that the ratio predicts price moves. We changed the
+  conclusion and the app text accordingly (price reference, not a trading signal).
+- **Version update:** v0.2 → v0.3 (notebook 03, section 7)
 
-## Flaw 3 - _title_
+## Flaw 3 – App compared current performance with stale market values
+- **Found by:** _name_
+- **AI output:** the app used each player's latest known valuation as "market value now".
+- **Problem (root cause):** for some players the latest valuation dated from 2022, so the "undervalued" verdict compared
+  2025/26 performance with a 3-year-old price.
+- **Fix:** only players whose latest valuation was published on or after 1 Sept 2025 are scored (`src/train.py`).
+- **Version update:** app v1.1
 
-## Flaw 4 - _title_
-
----
-### Where to look for flaws (checklist - verify these yourselves on the real data)
-- Is any statistic (median, quantile, scaler, SMOTE) computed on data that includes the test set?
-- Is the decision threshold chosen on the test set?
-- Is accuracy reported as a success metric on imbalanced data?
-- Are the 96/98 codes and `age == 0` really handled, and do the EDA numbers match the claims in the markdown?
-- Do the cited papers exist and say what the notebook claims?
+## Flaw 4 – _to be found by the remaining member_
+- **Found by:** _name_
+- **AI output:** _..._
+- **Problem (root cause):** _..._
+- **Fix:** _..._
