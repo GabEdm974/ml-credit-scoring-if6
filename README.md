@@ -2,6 +2,8 @@
 
 ESILV A4 Machine Learning project – group IF6 (Gabriel Edmond, Ayyoub Benqasim, Hugo Dussart, Arthur Vanlaeres)
 
+**Live app:** https://moneyball-if6.streamlit.app · **Report:** [report/Report_Group_XX.pdf](report/Report_Group_XX.pdf)
+
 A football squad is a portfolio of assets. Like an equity analyst comparing a stock's **intrinsic value** with its
 **market price**, we estimate each player's **fundamental value from on-pitch performance only** and compare it with his
 Transfermarkt market value to flag **undervalued** and **overvalued** players.
