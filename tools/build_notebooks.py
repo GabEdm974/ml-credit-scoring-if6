@@ -61,7 +61,7 @@ sns.boxplot(data=lab, y="league", x="log_value", order=order, ax=ax[1, 0]); ax[1
 s = lab.sample(5000, random_state=0)
 sns.scatterplot(data=s, x="club_win_rate", y="log_value", hue="big5", alpha=.3, ax=ax[1, 1]); ax[1, 1].set_title("Club strength")
 plt.tight_layout(); plt.show()"""),
-    ("md", """- **Age**: value peaks around 24-27, then falls (shorter resale horizon) - a non-linear effect.
+    ("md", """- **Age**: median value is flat (≈2.5 M€) from 19 to 27 and falls steadily from 28 (shorter resale horizon). The few 17-18 year-olds who already play 450+ league minutes are the most expensive: a **selection effect** (only exceptional teenagers play), not an age premium. Clearly non-linear -> trees.
 - **League**: the same performance is worth far more in the Premier League than in Denmark or Scotland.
 - **Club strength** and **minutes played** carry strong signal."""),
     ("code", """num = ["log_value", "minutes", "league_minutes", "europe_minutes", "goals", "assists", "goals_p90", "prev_minutes", "club_win_rate", "age", "big5"]

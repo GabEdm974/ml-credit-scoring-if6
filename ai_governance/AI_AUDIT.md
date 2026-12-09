@@ -31,7 +31,16 @@ Only flaws we actually found and fixed. Owners to confirm / complete the "found 
 - **Fix:** only players whose latest valuation was published on or after 1 Sept 2025 are scored (`src/train.py`).
 - **Version update:** app v1.1
 
-## Flaw 4 – _to be found by the remaining member_
+## Flaw 4 – EDA conclusion on age contradicted the data
+- **Found by:** _name_
+- **AI output:** the EDA notebook stated that "value peaks around 24-27, then falls".
+- **Problem (root cause):** the text was written from general football knowledge, not from our numbers. The median
+  value by age is flat (≈2.5 M€) from 19 to 27, falls from 28, and is highest at 17-18 (4 M€ at 18, only 267
+  player-seasons): a selection effect, because only exceptional teenagers get 450+ league minutes.
+- **Fix:** conclusion rewritten from the table of medians by age (notebook 01, section 5).
+- **Version update:** EDA v1.1
+
+## Flaw 5 – _to be found by the remaining member_
 - **Found by:** _name_
 - **AI output:** _..._
 - **Problem (root cause):** _..._
