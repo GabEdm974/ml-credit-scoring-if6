@@ -139,7 +139,7 @@ with st.sidebar:
     st.divider()
     st.markdown("**Model**: XGBoost trained on 2012/13 → 2024/25, performance features only (no price).  \n"
                 "**Data**: Transfermarkt (Kaggle, CC0).")
-    st.markdown("[Code on GitHub](https://github.com/GabEdm974/ml-credit-scoring-if6)")
+    st.markdown("[Code on GitHub](https://github.com/GabEdm974/moneyball-if6)")
 
 # ------------------------------------------------------------------ header
 st.markdown("""<div class="hero"><h1>⚽ Moneyball — what is a player really worth?</h1>
