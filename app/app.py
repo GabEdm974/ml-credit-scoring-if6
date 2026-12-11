@@ -96,10 +96,9 @@ def predict(rows):
     return 10 ** model.predict(pd.DataFrame(rows)[FEATURES])
 
 
-def explain(row):
-    """Exact XGBoost (TreeSHAP) contributions of each feature group, in log10 units."""
+def explain(X):
+    """Exact XGBoost (TreeSHAP) contributions of each feature group, in log10 units (X: one-row DataFrame)."""
     pipe = model.model_
-    X = pd.DataFrame([row])[FEATURES]
     Xt = pipe[:-1].transform(X)
     contrib = pipe[-1].get_booster().predict(xgb.DMatrix(np.asarray(Xt, dtype=float)), pred_contribs=True)[0]
     names = pipe[:-1].get_feature_names_out()
@@ -108,7 +107,8 @@ def explain(row):
         raw = n.split("__", 1)[1]
         feat = next((f for f in CAT if raw.startswith(f + "_")), raw) if n.startswith("cat__") else raw
         per_feature[feat] = per_feature.get(feat, 0) + c
-    base = contrib[-1] + model.trend(X)[0]  # typical player of the season (incl. market inflation)
+    # typical player of the season: model bias + market-inflation trend + residual effect of the season itself
+    base = contrib[-1] + model.trend(X)[0] + per_feature.get("season", 0)
     groups = {g: sum(per_feature.get(f, 0) for f in fs) for g, fs in GROUPS.items()}
     return base, groups
 
@@ -178,8 +178,7 @@ with tab1:
     left, right = st.columns([1.15, 1])
     with left:
         st.markdown("**Why this value? — what the model adds or removes**")
-        row = p[FEATURES].to_dict()
-        base, groups = explain(row)
+        base, groups = explain(players.loc[[p.name], FEATURES])
         items = sorted(groups.items(), key=lambda kv: abs(kv[1]), reverse=True)
         labels = ["Typical player 2025/26"] + [g for g, _ in items] + ["This player"]
         fig = go.Figure(go.Waterfall(
@@ -193,7 +192,8 @@ with tab1:
         fig.update_layout(height=390, margin=dict(l=0, r=10, t=10, b=10), yaxis=dict(autorange="reversed"),
                           xaxis=dict(range=[lo, hi], title="log10(value)", showgrid=False), showlegend=False)
         st.plotly_chart(fig, width="stretch")
-        st.caption("Exact XGBoost contributions (TreeSHAP), grouped. ×1.50 = this factor multiplies the value by 1.5.")
+        st.caption("Exact XGBoost contributions (TreeSHAP), grouped. ×1.50 = this factor multiplies the value by 1.5. "
+                   "Factors are rounded, so multiplying the labels can differ slightly from the final value.")
     with right:
         st.markdown("**Market value history (Transfermarkt)**")
         hist = load_history()
